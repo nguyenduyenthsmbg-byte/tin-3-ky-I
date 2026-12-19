@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tin Học Vui – Ôn Tập Cuối Học Kỳ I (Lớp 3)</title>
+  <style>
+    :root {
+      --bg: #eef7ff;
+      --card: #ffffff;
+      --primary: #0ea5e9;
+      --primary-dark: #0369a1;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --red: #ef4444;
+      --red-light: #fee2e2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 18px;
+      --shadow: 0 10px 25px rgba(14, 165, 233, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0fdf4 55%, #ffffff 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0284c7 0%, #16a34a 100%);
+      color: #fff;
+      padding: 20px 16px;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.25);
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      letter-spacing: 0.3px;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+      opacity: 0.95;
+    }
+    .hud {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 13px 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .progress-wrap {
+      background: #e2e8f0;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--green));
+      transition: width 0.35s ease;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .q-title {
+      font-size: 1.22rem;
+      line-height: 1.5;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .options {
+      display: grid;
+      gap: 11px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+    .opt-btn.correct {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: #14532d;
+    }
+    .opt-btn.wrong {
+      background: var(--red-light);
+      border-color: var(--red);
+      color: #7f1d1d;
+    }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-light); color: #14532d; border: 1px solid #86efac; }
+    .feedback.bad { background: var(--amber-light); color: #78350f; border: 1px solid #fcd34d; }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 2px solid var(--border); }
+
+    /* Matching & Sort */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .match-col { display: grid; gap: 10px; }
+    .match-item {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .match-item.selected { border-color: var(--primary); background: #e0f2fe; }
+    .match-item.matched { border-color: var(--green); background: var(--green-light); color: #14532d; }
+    .match-item.error { border-color: var(--red); background: var(--red-light); }
+
+    .fill-box {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 16px;
+      line-height: 2.1;
+      font-size: 1.02rem;
+    }
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      border: 2px solid #7dd3fc;
+      color: #0369a1;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary-dark); }
+    .chip.used { opacity: 0.45; }
+    .blank {
+      display: inline-block;
+      min-width: 115px;
+      padding: 2px 10px;
+      border-bottom: 2.5px solid var(--primary);
+      background: #fff;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .sort-zones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .zone {
+      min-height: 150px;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .zone h4 { margin: 0 0 10px; color: var(--primary-dark); }
+    .zone-items { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .checklist {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .check-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .check-row input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--green); }
+
+    .tree-box {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: #14532d;
+      margin-top: 12px;
+    }
+
+    .summary-box {
+      text-align: center;
+      padding: 12px 0;
+    }
+    .score-big {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--green);
+      margin: 8px 0;
+    }
+
+    @media (max-width: 720px) {
+      .tabs { grid-template-columns: 1fr; }
+      .match-grid, .sort-zones { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🎮 TIN HỌC VUI – ÔN TẬP CUỐI HỌC KỲ I</h1>
+        <p>Môn Tin học – Lớp 3 | Năm học 2026 – 2027</p>
+      </div>
+      <div class="hud">
+        <div class="pill" id="hud-score">⭐ Điểm: 0</div>
+        <div class="pill" id="hud-streak">🔥 Chuỗi đúng: 0</div>
+        <div class="pill" id="hud-progress">📝 Tiến độ: 0/15</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('quiz', this)">1. Trắc nghiệm (15 câu)</button>
+      <button class="tab-btn" onclick="switchTab('essay', this)">2. Tự luận tương tác</button>
+      <button class="tab-btn" onclick="switchTab('practice', this)">3. Thực hành máy tính</button>
+    </div>
+
+    <!-- TAB 1: QUIZ -->
+    <section id="tab-quiz" class="card">
+      <div class="progress-wrap"><div class="progress-bar" id="quiz-progress-bar"></div></div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <!-- TAB 2: ESSAY -->
+    <section id="tab-essay" class="card" style="display:none;">
+      <h2 style="margin-top:0;">✍️ Phần II. Tự luận tương tác</h2>
+
+      <h3>Câu 1. Điền từ vào chỗ chấm</h3>
+      <p style="color:var(--muted); margin-top:4px;">Chọn một từ ở ngân hàng từ, sau đó bấm vào ô trống để điền (bấm lại ô trống để bỏ chọn).</p>
+      <div class="word-bank" id="word-bank"></div>
+      <div class="fill-box">
+        <div>a) Sắp xếp các đồ vật <span class="blank" data-idx="0" onclick="toggleBlank(0)">......</span> sẽ giúp em tìm kiếm được <span class="blank" data-idx="1" onclick="toggleBlank(1)">......</span> hơn nhờ vào việc tìm kiếm theo <span class="blank" data-idx="2" onclick="toggleBlank(2)">......</span> sắp xếp.</div>
+        <div>b) Sắp xếp là việc <span class="blank" data-idx="3" onclick="toggleBlank(3)">......</span> đồ vật, dữ liệu vào các <span class="blank" data-idx="4" onclick="toggleBlank(4)">......</span> sao cho đồ vật, dữ liệu trong mỗi nhóm có một số <span class="blank" data-idx="5" onclick="toggleBlank(5)">......</span>.</div>
+      </div>
+      <div class="actions" style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="checkFill()">Kiểm tra Câu 1</button>
+        <span id="fill-result" style="font-weight:700;"></span>
+      </div>
+
+      <hr style="margin:26px 0; border:none; border-top:1px solid #e2e8f0;" />
+
+      <h3>Câu 2. Nối chức năng với thiết bị máy tính</h3>
+      <p style="color:var(--muted); margin-top:4px;">Bấm chọn 1 mục ở Cột A, sau đó bấm chọn thiết bị tương ứng ở Cột B.</p>
+      <div class="match-grid">
+        <div class="match-col" id="col-a"></div>
+        <div class="match-col" id="col-b"></div>
+      </div>
+      <div class="actions" style="margin-top:12px;">
+        <button class="btn btn-outline" onclick="resetMatch()">Làm lại Câu 2</button>
+        <span id="match-result" style="font-weight:700;"></span>
+      </div>
+
+      <hr style="margin:26px 0; border:none; border-top:1px solid #e2e8f0;" />
+
+      <h3>Câu 3. Kể tên 4 bộ phận cơ bản của máy tính để bàn</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input id="parts-input" type="text" placeholder="Ví dụ: màn hình, thân máy, bàn phím, chuột" style="flex:1; min-width:240px; padding:12px; border-radius:12px; border:2px solid var(--border); font-size:1rem;" />
+        <button class="btn btn-primary" onclick="checkParts()">Kiểm tra Câu 3</button>
+      </div>
+      <div id="parts-result" style="margin-top:10px; font-weight:700;"></div>
+
+      <hr style="margin:26px 0; border:none; border-top:1px solid #e2e8f0;" />
+
+      <h3>Câu 4. Phân loại đồ vật thành 2 nhóm</h3>
+      <p style="color:var(--muted); margin-top:4px;">Bấm chọn đồ vật, sau đó bấm vào nhóm phù hợp để xếp.</p>
+      <div class="word-bank" id="sort-pool"></div>
+      <div class="sort-zones">
+        <div class="zone" onclick="placeInZone('electric')">
+          <h4>⚡ Nhóm đồ dùng điện</h4>
+          <div class="zone-items" id="zone-electric"></div>
+        </div>
+        <div class="zone" onclick="placeInZone('school')">
+          <h4>✏️ Nhóm đồ dùng học tập</h4>
+          <div class="zone-items" id="zone-school"></div>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="checkSort()">Kiểm tra Câu 4</button>
+        <span id="sort-result" style="font-weight:700;"></span>
+      </div>
+
+      <hr style="margin:26px 0; border:none; border-top:1px solid #e2e8f0;" />
+
+      <h3>Câu 5. Sơ đồ hình cây phân loại 6 quyển sách</h3>
+      <button class="btn btn-green" onclick="toggleTree()">Hiện / Ẩn sơ đồ mẫu</button>
+      <div class="tree-box" id="tree-sample" style="display:none;">6 quyển sách Tin học &amp; Học tập lớp 3
+├── Môn Toán
+│   ├── Toán 3
+│   ├── Bài tập Toán 3
+│   └── Em học giỏi Toán 3
+└── Môn Tiếng Việt
+    ├── Tiếng Việt 3
+    ├── Bài tập Tiếng Việt 3
+    └── Luyện viết 3</div>
+    </section>
+
+    <!-- TAB 3: PRACTICE -->
+    <section id="tab-practice" class="card" style="display:none;">
+      <h2 style="margin-top:0;">💻 Phần III. Phiếu tự đánh giá thực hành trên máy tính</h2>
+      <p style="color:var(--muted);">Em hãy đánh dấu tích vào các thao tác em đã thực hiện thành công trên máy tính ở lớp hoặc ở nhà.</p>
+      <div class="checklist" id="practice-list"></div>
+      <div class="actions">
+        <div id="practice-summary" style="font-weight:700; color:var(--primary-dark);">Đã hoàn thành: 0/6 mục</div>
+        <button class="btn btn-outline" onclick="resetPractice()">Bỏ chọn tất cả</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUIZ = [
+      {
+        q: "Câu 1. Khi đang đi trên đường, em nghe thấy tiếng còi xe cứu thương vang lên phía sau nên em nép gọn vào lề đường. Trong tình huống này, thông tin em nhận được là gì?",
+        opts: ["A. Nép gọn vào lề đường.", "B. Tiếng còi xe cứu thương.", "C. Con đường em đang đi.", "D. Chiếc xe cứu thương màu trắng."],
+        ans: 1,
+        exp: "Tiếng còi xe cứu thương là thông tin âm thanh giúp em nhận biết có xe ưu tiên đang tới."
+      },
+      {
+        q: "Câu 2. Theo dự báo thời tiết, hôm nay trời sẽ mưa nên Minh mang theo áo mưa khi đi học. Trong ví dụ trên, đâu là thông tin?",
+        opts: ["A. Dự báo thời tiết trời ngày mai mưa.", "B. Hôm nay trời sẽ mưa.", "C. Minh đi học."],
+        ans: 1,
+        exp: "“Hôm nay trời sẽ mưa” là thông tin cho biết tình huống thời tiết."
+      },
+      {
+        q: "Câu 3. Các dạng thông tin thường gặp là:",
+        opts: ["A. Dạng âm thanh, hình ảnh.", "B. Dạng chữ, hình ảnh.", "C. Dạng chữ, âm thanh, hình ảnh."],
+        ans: 2,
+        exp: "Ba dạng thông tin cơ bản thường gặp là chữ, âm thanh và hình ảnh."
+      },
+      {
+        q: "Câu 4. Bộ phận nào của con người làm nhiệm vụ xử lí thông tin?",
+        opts: ["A. Chân tay.", "B. Đôi tai.", "C. Bộ não.", "D. Đôi mắt."],
+        ans: 2,
+        exp: "Mắt, tai thu nhận thông tin; bộ não xử lí thông tin và đưa ra quyết định."
+      },
+      {
+        q: "Câu 5. Dòng nào dưới đây nêu đúng tên các bộ phận cơ bản của một máy tính để bàn thông dụng?",
+        opts: ["A. Màn hình, thân máy, bàn phím, chuột.", "B. Màn hình, máy in, loa, bàn phím.", "C. Thân máy, chuột, tai nghe, máy quét.", "D. Bàn phím, chuột, webcam, máy chiếu."],
+        ans: 0,
+        exp: "4 bộ phận cơ bản của máy tính để bàn gồm: màn hình, thân máy, bàn phím và chuột."
+      },
+      {
+        q: "Câu 6. Khi sử dụng máy tính để bảo vệ mắt, em nên ngồi cách xa từ mắt đến màn hình bao nhiêu cm?",
+        opts: ["A. 50 - 80 cm.", "B. 10 - 20 cm.", "C. 20 - 30 cm.", "D. 1 m."],
+        ans: 0,
+        exp: "Khoảng cách hợp lí từ mắt đến màn hình thường là khoảng 50 – 80 cm."
+      },
+      {
+        q: "Câu 7. Tư thế ngồi nào sau đây là đúng khi em làm việc với máy tính?",
+        opts: [
+          "A. Ngồi gù lưng, cúi sát mặt vào màn hình cho rõ chữ.",
+          "B. Ngồi thẳng lưng, hai vai thả lỏng, mắt ngang tầm màn hình và giữ khoảng cách hợp lí.",
+          "C. Ngồi nghiêng người sang một bên, đặt bàn phím lên đùi để gõ.",
+          "D. Ngồi quá thấp so với bàn, ngửa cổ nhìn lên màn hình."
+        ],
+        ans: 1,
+        exp: "Ngồi thẳng lưng, thả lỏng vai và giữ khoảng cách phù hợp giúp bảo vệ cột sống và mắt."
+      },
+      {
+        q: "Câu 8. Trên hàng phím cơ sở có 2 phím có gờ (có gai) đó là:",
+        opts: ["A. G và H.", "B. F và J.", "C. F và G.", "D. J và H."],
+        ans: 1,
+        exp: "Hai phím có gờ trên hàng phím cơ sở là F (tay trái) và J (tay phải)."
+      },
+      {
+        q: "Câu 9. Em đang học trên máy tính thì thấy một ổ cắm điện gần bàn máy tính bị hở dây đồng và phát ra tiếng nổ nhỏ. Việc làm nào sau đây là đúng và an toàn nhất?",
+        opts: [
+          "A. Tự lấy băng dính dán lại chỗ dây điện bị hở.",
+          "B. Dùng tay rút phích cắm ra khỏi ổ điện ngay lập tức.",
+          "C. Không chạm vào ổ điện, rời khỏi khu vực đó và báo ngay cho thầy cô giáo hoặc người lớn.",
+          "D. Lấy khăn ướt lau sạch chỗ ổ điện."
+        ],
+        ans: 2,
+        exp: "An toàn điện là trên hết: tuyệt đối không chạm vào, không dùng khăn ướt và báo ngay người lớn."
+      },
+      {
+        q: "Câu 10. Khi một trò chơi trên mạng yêu cầu nhập họ tên và số điện thoại, em nên làm gì?",
+        opts: ["A. Nhập đầy đủ thông tin theo yêu cầu.", "B. Hỏi bạn rồi nhập.", "C. Nhập thử cho biết.", "D. Không nhập và hỏi ý kiến người lớn."],
+        ans: 3,
+        exp: "Không tự ý chia sẻ thông tin cá nhân như họ tên, số điện thoại trên mạng."
+      },
+      {
+        q: "Câu 11. Khi sử dụng Internet, em không nên xem nội dung nào sau đây?",
+        opts: ["A. Video dạy học cho học sinh tiểu học.", "B. Truyện tranh thiếu nhi.", "C. Xem phim bạo lực, phim kinh dị.", "D. Chương trình khoa học dành cho trẻ em."],
+        ans: 2,
+        exp: "Phim bạo lực, kinh dị không phù hợp với lứa tuổi học sinh tiểu học."
+      },
+      {
+        q: "Câu 12. Em có thể xem những tin tức hay chương trình giải trí nào dưới đây trên Internet?",
+        opts: ["A. Phim hoạt hình dành cho thiếu nhi.", "B. Video giới thiệu các danh lam thắng cảnh, điểm du lịch nổi tiếng.", "C. Cả hai đáp án trên đều đúng."],
+        ans: 2,
+        exp: "Cả phim hoạt hình thiếu nhi và video danh lam thắng cảnh đều là nội dung bổ ích."
+      },
+      {
+        q: "Câu 13. Em muốn tìm xem đoạn video hướng dẫn gấp thuyền giấy trên Internet nhưng trong máy tính của em chưa lưu sẵn video đó. Nhận định nào sau đây là đúng?",
+        opts: [
+          "A. Không thể xem được vì máy tính chưa có sẵn video.",
+          "B. Có thể tìm và xem được video đó trên Internet với sự hướng dẫn của người lớn.",
+          "C. Phải mua một chiếc máy tính mới có sẵn video mới xem được.",
+          "D. Mọi video trên Internet đều phù hợp với học sinh lớp 3 nên em tự ý mở xem bất cứ trang nào."
+        ],
+        ans: 1,
+        exp: "Internet có nhiều video hướng dẫn, nhưng em cần tìm kiếm và xem cùng sự hướng dẫn của người lớn."
+      },
+      {
+        q: "Câu 14. Việc sắp xếp đồ vật hoặc thông tin một cách ngăn nắp, hợp lí giúp chúng ta:",
+        opts: [
+          "A. Giảm dung lượng lưu trữ của bộ nhớ.",
+          "B. Làm cho thông tin tự động mất đi.",
+          "C. Tìm kiếm nhanh chóng và dễ dàng hơn.",
+          "D. Không mang lại lợi ích cụ thể nào."
+        ],
+        ans: 2,
+        exp: "Sắp xếp khoa học giúp tìm kiếm nhanh chóng, tiết kiệm thời gian."
+      },
+      {
+        q: "Câu 15. Trong máy tính, biểu tượng nào thường có hình chiếc cặp màu vàng dùng để chứa các tệp hoặc các thư mục con bên trong?",
+        opts: ["A. Ổ đĩa.", "B. Thư mục.", "C. Tệp văn bản.", "D. Thùng rác."],
+        ans: 1,
+        exp: "Thư mục (Folder) thường có biểu tượng chiếc cặp màu vàng để lưu trữ tệp và thư mục con."
+      }
+    ];
+
+    let qIdx = 0, score = 0, streak = 0, answered = Array(QUIZ.length).fill(false);
+
+    function updateHud() {
+      const done = answered.filter(Boolean).length;
+      document.getElementById("hud-score").textContent = `⭐ Điểm: ${score}`;
+      document.getElementById("hud-streak").textContent = `🔥 Chuỗi đúng: ${streak}`;
+      document.getElementById("hud-progress").textContent = `📝 Tiến độ: ${done}/${QUIZ.length}`;
+      document.getElementById("quiz-progress-bar").style.width = `${(done / QUIZ.length) * 100}%`;
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById("quiz-container");
+      if (qIdx >= QUIZ.length) {
+        const pct = Math.round((score / (QUIZ.length * 10)) * 100);
+        box.innerHTML = `
+          <div class="summary-box">
+            <h2>🎉 Hoàn thành Phần I – Trắc nghiệm!</h2>
+            <div class="score-big">${score} / ${QUIZ.length * 10} điểm</div>
+            <p style="color:var(--muted);">Tỉ lệ chính xác: <strong>${pct}%</strong>. Em có thể chuyển sang Tab Tự luận hoặc Thực hành để ôn tiếp.</p>
+            <button class="btn btn-green" onclick="restartQuiz()">Làm lại từ đầu</button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = QUIZ[qIdx];
+      box.innerHTML = `
+        <div class="q-meta">
+          <span>Câu ${qIdx + 1} / ${QUIZ.length}</span>
+          <span>+10 điểm / câu</span>
+        </div>
+        <h2 class="q-title">${item.q}</h2>
+        <div class="options">
+          ${item.opts.map((opt, i) => `<button class="opt-btn" onclick="chooseOpt(${i})">${opt}</button>`).join("")}
+        </div>
+        <div class="feedback" id="q-feedback"></div>
+        <div class="actions">
+          <button class="btn btn-outline" onclick="prevQ()" ${qIdx === 0 ? "disabled" : ""}>← Câu trước</button>
+          <button class="btn btn-primary" id="btn-next" onclick="nextQ()" ${!answered[qIdx] ? "disabled" : ""}>
+            ${qIdx === QUIZ.length - 1 ? "Xem tổng kết →" : "Câu tiếp theo →"}
+          </button>
+        </div>
+      `;
+    }
+
+    function chooseOpt(i) {
+      if (answered[qIdx]) return;
+      answered[qIdx] = true;
+      const item = QUIZ[qIdx];
+      const btns = document.querySelectorAll(".opt-btn");
+      const fb = document.getElementById("q-feedback");
+      btns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === item.ans) b.classList.add("correct");
+        else if (idx === i) b.classList.add("wrong");
+      });
+      if (i === item.ans) {
+        score += 10;
+        streak += 1;
+        fb.className = "feedback show ok";
+        fb.textContent = "✅ Chính xác! " + item.exp;
+      } else {
+        streak = 0;
+        fb.className = "feedback show bad";
+        fb.textContent = "💡 Chưa đúng rồi! " + item.exp;
+      }
+      document.getElementById("btn-next").disabled = false;
+      updateHud();
+    }
+
+    function prevQ() { if (qIdx > 0) { qIdx--; renderQuiz(); } }
+    function nextQ() { if (qIdx < QUIZ.length) { qIdx++; renderQuiz(); } }
+    function restartQuiz() {
+      qIdx = 0; score = 0; streak = 0;
+      answered = Array(QUIZ.length).fill(false);
+      updateHud(); renderQuiz();
+    }
+
+    // Essay Câu 1: Điền từ
+    const WORDS = ["hợp lí", "nhanh", "quy tắc", "phân loại", "nhóm", "điểm chung"];
+    const ANS_FILL = ["hợp lí", "nhanh", "quy tắc", "phân loại", "nhóm", "điểm chung"];
+    let selectedWord = null;
+    let blanks = Array(6).fill(null);
+
+    function renderWordBank() {
+      const bank = document.getElementById("word-bank");
+      bank.innerHTML = WORDS.map(w => {
+        const used = blanks.includes(w);
+        const active = selectedWord === w;
+        return `<button class="chip ${used ? "used" : ""} ${active ? "active" : ""}" onclick="selectWord('${w}')">${w}</button>`;
+      }).join("");
+      document.querySelectorAll(".blank").forEach((el, i) => {
+        el.textContent = blanks[i] || "......";
+      });
+    }
+    function selectWord(w) { selectedWord = selectedWord === w ? null : w; renderWordBank(); }
+    function toggleBlank(i) {
+      if (blanks[i]) { blanks[i] = null; }
+      else if (selectedWord) { blanks[i] = selectedWord; selectedWord = null; }
+      renderWordBank();
+    }
+    function checkFill() {
+      let ok = 0;
+      blanks.forEach((v, i) => { if (v === ANS_FILL[i]) ok++; });
+      document.getElementById("fill-result").textContent =
+        ok === 6 ? "✅ Tuyệt vời! Điền đúng cả 6/6 chỗ trống." : `💡 Đúng ${ok}/6 chỗ trống. Thử lại nhé!`;
+    }
+
+    // Essay Câu 2: Nối cột
+    const MATCH_A = [
+      { id: "1", text: "1. Điều khiển con trỏ chuột trên màn hình." },
+      { id: "2", text: "2. Nhìn thấy văn bản, hình ảnh, phim." },
+      { id: "3", text: "3. Nhập văn bản vào máy tính." },
+      { id: "4", text: "4. Nghe được âm thanh trong máy tính." },
+      { id: "5", text: "5. Bộ não của máy tính." }
+    ];
+    const MATCH_B = [
+      { id: "2", text: "a) Màn hình" },
+      { id: "1", text: "b) Chuột máy tính" },
+      { id: "4", text: "c) Loa" },
+      { id: "5", text: "d) Thân máy" },
+      { id: "3", text: "e) Bàn phím" }
+    ];
+    let selA = null, matchedIds = new Set();
+
+    function renderMatch() {
+      const colA = document.getElementById("col-a");
+      const colB = document.getElementById("col-b");
+      colA.innerHTML = MATCH_A.map(x => `<div class="match-item ${matchedIds.has(x.id) ? "matched" : ""} ${selA === x.id ? "selected" : ""}" onclick="pickA('${x.id}')">${x.text}</div>`).join("");
+      colB.innerHTML = MATCH_B.map(x => `<div class="match-item ${matchedIds.has(x.id) ? "matched" : ""}" onclick="pickB('${x.id}', this)">${x.text}</div>`).join("");
+    }
+    function pickA(id) { if (!matchedIds.has(id)) { selA = id; renderMatch(); } }
+    function pickB(id, el) {
+      if (!selA || matchedIds.has(id)) return;
+      if (selA === id) {
+        matchedIds.add(id);
+        selA = null;
+        renderMatch();
+        if (matchedIds.size === MATCH_A.length) {
+          document.getElementById("match-result").textContent = "✅ Chính xác! Đã nối đủ 5 cặp.";
+        }
+      } else {
+        el.classList.add("error");
+        setTimeout(() => el.classList.remove("error"), 500);
+        document.getElementById("match-result").textContent = "💡 Chưa khớp, em thử lại nhé!";
+      }
+    }
+    function resetMatch() { matchedIds.clear(); selA = null; document.getElementById("match-result").textContent = ""; renderMatch(); }
+
+    // Essay Câu 3
+    function checkParts() {
+      const val = document.getElementById("parts-input").value.toLowerCase();
+      const keys = ["màn hình", "thân máy", "bàn phím", "chuột"];
+      const found = keys.filter(k => val.includes(k));
+      document.getElementById("parts-result").textContent =
+        found.length === 4
+          ? "✅ Đúng rồi! 4 bộ phận cơ bản là: Màn hình, Thân máy, Bàn phím, Chuột."
+          : `💡 Em mới nêu được ${found.length}/4 bộ phận (gợi ý: màn hình, thân máy, bàn phím, chuột).`;
+    }
+
+    // Essay Câu 4: Phân loại
+    const SORT_ITEMS = [
+      { name: "máy sấy", group: "electric" },
+      { name: "bút màu", group: "school" },
+      { name: "tủ lạnh", group: "electric" },
+      { name: "thước kẻ", group: "school" },
+      { name: "tẩy", group: "school" },
+      { name: "ti vi", group: "electric" },
+      { name: "quạt điện", group: "electric" }
+    ];
+    let sortPick = null;
+    let sortPlaced = {};
+
+    function renderSort() {
+      const pool = document.getElementById("sort-pool");
+      const zE = document.getElementById("zone-electric");
+      const zS = document.getElementById("zone-school");
+      pool.innerHTML = SORT_ITEMS.filter(x => !sortPlaced[x.name]).map(x =>
+        `<button class="chip ${sortPick === x.name ? "active" : ""}" onclick="event.stopPropagation(); pickSort('${x.name}')">${x.name}</button>`
+      ).join("");
+      zE.innerHTML = Object.entries(sortPlaced).filter(([,g]) => g === "electric").map(([n]) =>
+        `<span class="chip" onclick="event.stopPropagation(); removeSort('${n}')">${n} ✕</span>`
+      ).join("");
+      zS.innerHTML = Object.entries(sortPlaced).filter(([,g]) => g === "school").map(([n]) =>
+        `<span class="chip" onclick="event.stopPropagation(); removeSort('${n}')">${n} ✕</span>`
+      ).join("");
+    }
+    function pickSort(name) { sortPick = sortPick === name ? null : name; renderSort(); }
+    function placeInZone(group) { if (sortPick) { sortPlaced[sortPick] = group; sortPick = null; renderSort(); } }
+    function removeSort(name) { delete sortPlaced[name]; renderSort(); }
+    function checkSort() {
+      let ok = 0;
+      SORT_ITEMS.forEach(x => { if (sortPlaced[x.name] === x.group) ok++; });
+      document.getElementById("sort-result").textContent =
+        ok === SORT_ITEMS.length
+          ? "✅ Xuất sắc! Phân loại đúng cả 7/7 đồ vật."
+          : `💡 Đúng ${ok}/${SORT_ITEMS.length} đồ vật. Bấm vào đồ vật để bỏ ra và xếp lại nhé!`;
+    }
+    function toggleTree() {
+      const el = document.getElementById("tree-sample");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    // Practice checklist
+    const PRACTICE_ITEMS = [
+      "Bài 1a. Khởi động máy tính cá nhân đúng cách.",
+      "Bài 1b. Kéo thả chuột các biểu tượng trên màn hình nền sang vị trí trống.",
+      "Bài 1c. Nháy đúp mở This PC (hoặc phần mềm được chỉ định) rồi đóng cửa sổ.",
+      "Bài 1d. Tắt máy tính theo đúng các bước.",
+      "Bài 2. Mở trình duyệt web, xem video/chương trình thiếu nhi an toàn theo hướng dẫn.",
+      "Bài 3. Luyện gõ hàng phím cơ sở (ha thu la kho qua gia, giới thiệu bản thân) và thoát đúng cách."
+    ];
+    function renderPractice() {
+      const list = document.getElementById("practice-list");
+      list.innerHTML = PRACTICE_ITEMS.map((t, i) => `
+        <label class="check-row">
+          <input type="checkbox" class="prac-cb" onchange="updatePractice()" />
+          <span>${t}</span>
+        </label>
+      `).join("");
+    }
+    function updatePractice() {
+      const cbs = document.querySelectorAll(".prac-cb");
+      const checked = [...cbs].filter(c => c.checked).length;
+      document.getElementById("practice-summary").textContent = `Đã hoàn thành: ${checked}/${cbs.length} mục`;
+    }
+    function resetPractice() {
+      document.querySelectorAll(".prac-cb").forEach(c => c.checked = false);
+      updatePractice();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-quiz").style.display = name === "quiz" ? "block" : "none";
+      document.getElementById("tab-essay").style.display = name === "essay" ? "block" : "none";
+      document.getElementById("tab-practice").style.display = name === "practice" ? "block" : "none";
+    }
+
+    updateHud();
+    renderQuiz();
+    renderWordBank();
+    renderMatch();
+    renderSort();
+    renderPractice();
+  </script>
+</body>
+</html>
